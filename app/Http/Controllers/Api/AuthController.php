@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -87,17 +88,29 @@ class AuthController extends Controller
                 Rule::unique('users', 'phone')->ignore($user->id),
             ],
             'address' => 'nullable|string|max:255',
+            'avatar'  => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ], [
             'name.required'  => 'নাম প্রদান করা আবশ্যক।',
             'phone.required' => 'মোবাইল নম্বর প্রদান করা আবশ্যক।',
             'phone.unique'   => 'এই মোবাইল নম্বরটি ইতোমধ্যে অন্য অ্যাকাউন্টে ব্যবহৃত হচ্ছে।',
+            'avatar.image'   => 'সঠিক ইমেজ ফাইল নির্বাচন করুন (JPG, PNG, WEBP)।',
+            'avatar.max'     => 'ছবির সাইজ সর্বোচ্চ ২ মেগাবাইট হতে পারবে।',
         ]);
+
+        if ($request->hasFile('avatar')) {
+            if ($user->avatar) {
+                $oldPath = str_replace('/storage/', '', $user->avatar);
+                Storage::disk('public')->delete($oldPath);
+            }
+            $path = $request->file('avatar')->store('avatars', 'public');
+            $validated['avatar'] = Storage::url($path);
+        }
 
         $user->update($validated);
 
         return response()->json([
             'status'  => 'success',
-            'message' => 'আপনার প্রোফাইল তথ্য সফলভাবে আপডেট হয়েছে!',
+            'message' => 'আপনার প্রোফাইল তথ্য ও ছবি সফলভাবে আপডেট হয়েছে!',
             'user'    => $user->fresh(),
         ], 200);
     }
