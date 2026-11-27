@@ -163,4 +163,12 @@ class AuthController extends Controller
             'user'   => $request->user(),
         ], 200);
     }
+
+    public function user(Request $request)
+    {
+        return response()->json([
+            'status' => 'success',
+            'user'   => $request->user()->fresh(),
+        ], 200);
+    }
 }
