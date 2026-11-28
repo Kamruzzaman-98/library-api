@@ -60,10 +60,14 @@ class BorrowController extends Controller
 
     public function myBorrows(Request $request)
     {
+        $perPage = $request->input('per_page', 10);
+
+        $perPage = min(max((int) $perPage, 1), 50);
+
         $records = BorrowRecord::with('book')
             ->where('user_id', $request->user()->id)
             ->latest()
-            ->get();
+            ->paginate($perPage);
 
         return response()->json([
             'status' => 'success',
