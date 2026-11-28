@@ -10,10 +10,14 @@ class WishlistController extends Controller
 {
     public function index(Request $request)
     {
+        $perPage = $request->input('per_page', 10);
+
+        $perPage = min(max((int) $perPage, 1), 50);
+
         $wishlists = Wishlist::with('book.category')
             ->where('user_id', $request->user()->id)
             ->latest()
-            ->get();
+            ->paginate($perPage);
 
         return response()->json([
             'status' => 'success',
