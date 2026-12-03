@@ -14,7 +14,15 @@ class WishlistController extends Controller
 
         $perPage = min(max((int) $perPage, 1), 50);
 
-        $wishlists = Wishlist::with('book.category')
+        $wishlists = Wishlist::with([
+            'book.category'
+        ])
+            ->with([
+                'book' => function ($query) {
+                    $query->withCount('reviews')
+                        ->withAvg('reviews', 'rating');
+                }
+            ])
             ->where('user_id', $request->user()->id)
             ->latest()
             ->paginate($perPage);
