@@ -55,7 +55,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/my-wishlist', [WishlistController::class, 'index']);
     Route::post('/wishlist/toggle', [WishlistController::class, 'toggle']);
-    Route::post('/wishlist/ids', [WishlistController::class, 'ids']);
+    Route::get('/my-wishlist/ids', [WishlistController::class, 'ids']);
 
     // পাঠকের বই রিজার্ভেশন / ওয়েটিং লিস্ট
     Route::post('/reservations', [ReservationController::class, 'store']);
