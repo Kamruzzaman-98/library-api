@@ -63,4 +63,16 @@ class WishlistController extends Controller
             'message' => 'বইটি পছন্দের তালিকায় (Wishlist) যুক্ত হয়েছে!',
         ], 201);
     }
+
+    public function ids(Request $request)
+    {
+        $wishlistIds = Wishlist::where('user_id', $request->user()->id)
+            ->pluck('book_id')
+            ->map(fn($id) => (int) $id);
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $wishlistIds,
+        ], 200);
+    }
 }
